@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartik Tour Travel</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f2f2f2;
+}
+
+.header{
+background:#0D47A1;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+
+.box{
+background:white;
+margin:10px;
+padding:15px;
+border-radius:10px;
+}
+
+.seat{
+display:inline-block;
+width:40%;
+margin:5px;
+padding:15px;
+color:white;
+border-radius:8px;
+text-align:center;
+cursor:pointer;
+}
+
+.available{background:green;}
+.booked{background:red;}
+.running{background:orange;}
+
+button{
+width:100%;
+padding:12px;
+margin-top:8px;
+background:#0D47A1;
+color:white;
+border:none;
+border-radius:6px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+Kartik Tour Travel  
+HP22A1718 (Small Car)
+</div>
+
+
+<div class="box">
+
+Passenger Name
+<input id="name">
+
+Phone
+<input id="phone">
+
+Date
+<input type="date" id="date">
+
+Time
+<input type="time" id="time">
+
+Fare
+<input id="fare">
+
+</div>
+
+
+<div class="box" id="seats"></div>
+
+
+<button onclick="askFare()">
+Ask Fare (Owner)
+</button>
+
+<button onclick="bookSeat()">
+Book Seat
+</button>
+
+<button onclick="startJourney()">
+Start Journey
+</button>
+
+<button onclick="completeJourney()">
+Complete Journey
+</button>
+
+
+<script>
+
+var OWNER="919310645213";
+var UPI="9310645213@ybl";
+var VEHICLE="HP22A1718";
+var TOTAL_SEAT=4;
+
+var selectedSeat=0;
+
+var statusData=
+JSON.parse(localStorage.getItem("statusData"))||{};
+
+
+function loadSeats(){
+
+var html="";
+
+for(var i=1;i<=TOTAL_SEAT;i++){
+
+var id=VEHICLE+"-"+i;
+
+var status=statusData[id]||"available";
+
+html+=`
+<div class="seat ${status}"
+onclick="selectSeat(${i})">
+Seat ${i}<br>${status}
+</div>`;
+
+}
+
+document.getElementById("seats").innerHTML=html;
+
+}
+
+
+function selectSeat(i){
+
+selectedSeat=i;
+
+alert("Seat "+i+" selected");
+
+}
+
+
+function askFare(){
+
+if(selectedSeat==0){
+
+alert("Seat select karo");
+
+return;
+
+}
+
+var msg=
+"Kartik Tour Travel\nFare Request\nSeat:"+selectedSeat;
+
+window.open(
+"https://wa.me/"+OWNER+
+"?text="+encodeURIComponent(msg)
+);
+
+}
+
+
+function bookSeat(){
+
+var phone=document.getElementById("phone").value;
+var fare=document.getElementById("fare").value;
+
+if(selectedSeat==0||phone==""||fare==""){
+
+alert("Seat, Phone, Fare required");
+
+return;
+
+}
+
+var id=VEHICLE+"-"+selectedSeat;
+
+if(statusData[id]){
+
+alert("Already booked");
+
+return;
+
+}
+
+statusData[id]="booked";
+
+localStorage.setItem("statusData",
+JSON.stringify(statusData));
+
+var upi=
+"upi://pay?pa="+UPI+
+"&pn=Kartik Tour Travel&am="+fare+"&cu=INR";
+
+window.open(
+"https://wa.me/91"+phone+
+"?text="+encodeURIComponent("Pay here:\n"+upi)
+);
+
+loadSeats();
+
+alert("Seat Booked");
+
+}
+
+
+function startJourney(){
+
+var id=VEHICLE+"-"+selectedSeat;
+
+if(statusData[id]!="booked"){
+
+alert("Book first");
+
+return;
+
+}
+
+statusData[id]="running";
+
+localStorage.setItem("statusData",
+JSON.stringify(statusData));
+
+loadSeats();
+
+alert("Journey Started");
+
+}
+
+
+function completeJourney(){
+
+var name=document.getElementById("name").value;
+var phone=document.getElementById("phone").value;
+var fare=document.getElementById("fare").value;
+var date=document.getElementById("date").value;
+var time=document.getElementById("time").value;
+
+var id=VEHICLE+"-"+selectedSeat;
+
+if(statusData[id]!="running"){
+
+alert("Start journey first");
+
+return;
+
+}
+
+delete statusData[id];
+
+localStorage.setItem("statusData",
+JSON.stringify(statusData));
+
+var receipt=
+"Kartik Tour Travel Receipt\n"+
+"Passenger:"+name+
+"\nVehicle:"+VEHICLE+
+"\nSeat:"+selectedSeat+
+"\nDate:"+date+
+"\nTime:"+time+
+"\nFare:"+fare;
+
+window.open(
+"https://wa.me/91"+phone+
+"?text="+encodeURIComponent(receipt)
+);
+
+loadSeats();
+
+alert("Journey Completed & Seat Free");
+
+}
+
+
+loadSeats();
+
+</script>
+
+</body>
+</html>
